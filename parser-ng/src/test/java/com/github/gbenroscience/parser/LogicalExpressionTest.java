@@ -1,9 +1,12 @@
 package com.github.gbenroscience.parser;
 
-import com.github.gbenroscience.parser.LogicalExpression;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import com.github.gbenroscience.parser.logical.PrintingExpressionLogger;
+import com.github.gbenroscience.parser.methods.BasicNumericalMethod;
+import com.github.gbenroscience.parser.methods.Declarations;
+
+import java.util.List;
 
 class LogicalExpressionTest {
 
@@ -131,5 +134,33 @@ class LogicalExpressionTest {
         }catch(NumberFormatException ex){
             ex.printStackTrace();
         } 
+    }
+
+    @Test
+    void solveWithCustomFunctions() {
+        BasicNumericalMethod allwaysTrue = new BasicNumericalMethod() {
+            @Override
+            public String solve(List<String> tokens) {
+                return "0";
+            }
+
+            @Override
+            public String getHelp() {
+                return "should return always true";
+            }
+
+            @Override
+            public String getName() {
+                return "allwaysTrue";
+            }
+
+            @Override
+            public String getType() {
+                return TYPE.BOOLEAN.toString();
+            }
+        };
+        Declarations.registerBasicNumericalMethod(allwaysTrue);
+        String r = new LogicalExpression(" allwaysTrue(0) == 0  || ![allwaysTrue(0) == 0]  ", log).solve();
+        Assertions.assertEquals("true", r);
     }
 }
